@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="일일 공부 루틴" />
+  <meta name="theme-color" content="#f4f6f9" id="theme-color-meta" />
+  <title>일일 공부 루틴</title>
+
+  <style>
+    /* =========================================================================
+       1. 디자인 토큰 (라이트 모드 & 눈이 편한 다크 모드)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f4f8;
+      --bg-elevated: #ffffff;
+      --border-color: #e6ebf2;
+      --border-strong: #d5dce6;
+
+      --text-primary: #191f28;
+      --text-secondary: #4e5968;
+      --text-muted: #8b95a1;
+
+      --accent: #3182f6;
+      --accent-hover: #1b64da;
+      --accent-soft: #e8f3ff;
+      --accent-text: #1b64da;
+
+      --success: #00b37e;
+      --success-soft: #e6f9f3;
+      --success-text: #00825b;
+
+      --warning: #f59e0b;
+      --warning-soft: #fef6e7;
+      --danger: #f04452;
+      --danger-soft: #ffecee;
+
+      --sunday: #e5484d;
+      --saturday: #3182f6;
+
+      /* 월간 히트맵 5단계 (라이트) */
+      --heat-0-bg: #f3f5f8;
+      --heat-0-fg: #6b7684;
+      --heat-1-bg: #dbeafe;
+      --heat-1-fg: #1e40af;
+      --heat-2-bg: #93c5fd;
+      --heat-2-fg: #1e3a8a;
+      --heat-3-bg: #3b82f6;
+      --heat-3-fg: #ffffff;
+      --heat-4-bg: #059669;
+      --heat-4-fg: #ffffff;
+
+      --banner-grad: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html.dark {
+      /* 밤 23시 복습에도 눈부심이 적은 차분한 다크 팔레트 */
+      --bg-canvas: #0f1218;
+      --bg-surface: #171b24;
+      --bg-subtle: #1f2533;
+      --bg-elevated: #222836;
+      --border-color: #262d3d;
+      --border-strong: #343d52;
+
+      --text-primary: #eceff5;
+      --text-secondary: #a8b2c5;
+      --text-muted: #707b91;
+
+      --accent: #5c9dff;
+      --accent-hover: #7bb0ff;
+      --accent-soft: rgba(92, 157, 255, 0.14);
+      --accent-text: #8ab8ff;
+
+      --success: #2dd4a0;
+      --success-soft: rgba(45, 212, 160, 0.14);
+      --success-text: #4ce2b2;
+
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #ff6b78;
+      --danger-soft: rgba(255, 107, 120, 0.14);
+
+      --sunday: #ff7b82;
+      --saturday: #7ab0ff;
+
+      /* 월간 히트맵 5단계 (다크) */
+      --heat-0-bg: #1c212d;
+      --heat-0-fg: #758096;
+      --heat-1-bg: #1c2d4a;
+      --heat-1-fg: #93c5fd;
+      --heat-2-bg: #24467d;
+      --heat-2-fg: #dbeafe;
+      --heat-3-bg: #2f69c8;
+      --heat-3-fg: #ffffff;
+      --heat-4-bg: #0f8a65;
+      --heat-4-fg: #ffffff;
+
+      --banner-grad: linear-gradient(135deg, #1d3566 0%, #272959 100%);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.35);
+      --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* =========================================================================
+       2. 베이스 리셋 & 레이아웃
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, textarea, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+      position: relative;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    /* =========================================================================
+       3. 상단 고정 헤더
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(244, 246, 249, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    html.dark .app-header {
+      background: rgba(15, 18, 24, 0.86);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-clock {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       4. 공통 카드 & 섹션 컴포넌트
+       ========================================================================= */
+    .tab-view {
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       5. 탭 1: 오늘 (날짜 선택, 실시간 배너, 요약 대시보드, 7일, 체크리스트)
+       ========================================================================= */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-bar-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-bar-label {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .today-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* 실시간 현재 시간표 배너 */
+    .now-banner {
+      background: var(--banner-grad);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .now-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .now-range {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .now-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .now-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      opacity: 0.88;
+      line-height: 1.45;
+    }
+
+    .now-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .banner-btn-primary {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .banner-btn-primary.done {
+      background: #34d399;
+      color: #064e3b;
+    }
+
+    .banner-btn-secondary {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* 일일 요약 대시보드 */
+    .summary-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mini-ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .mini-ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .mini-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .summary-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .summary-count {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-count span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .goal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success-text);
+      white-space: nowrap;
+    }
+
+    .goal-remain {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.goal-met {
+      background: var(--success);
+    }
+
+    .progress-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 80%;
+      width: 2px;
+      background: var(--border-strong);
+      opacity: 0.85;
+    }
+
+    .net-study-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .net-study-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .net-study-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .net-study-val span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* 최근 7일 미니 트래커 */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .week-day-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 2px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--bg-subtle);
+      min-height: 76px;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .week-day-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .week-dow {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .week-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .week-bar-bg {
+      width: 10px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--border-color);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      margin: 4px 0 2px;
+    }
+
+    .week-bar-fill {
+      width: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: height 0.3s ease;
+    }
+
+    .week-bar-fill.goal {
+      background: var(--success);
+    }
+
+    .week-pct {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .week-pct.goal {
+      color: var(--success-text);
+    }
+
+    /* 카테고리 필터 필 */
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-surface);
+      font-weight: 700;
+    }
+
+    /* 체크리스트 섹션 & 아이템 */
+    .cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+    }
+
+    .cat-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .cat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .cat-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cat-count.all-done {
+      color: var(--success-text);
+    }
+
+    .check-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px 12px 13px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .check-card.is-current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .check-card.is-checked {
+      background: var(--bg-subtle);
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .checkbox-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .check-card.is-checked .checkbox-box {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .check-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .check-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .check-card.is-current .check-time {
+      color: var(--accent-text);
+    }
+
+    .study-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .check-card.is-checked .study-pill {
+      background: var(--success-soft);
+      color: var(--success-text);
+    }
+
+    .now-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .check-label {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .check-card.is-checked .check-label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .check-card.is-checked .check-sub {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+
+    .quick-timer-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      align-self: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .check-card.is-checked .quick-timer-btn {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+
+    /* 오늘의 한 줄 메모 */
+    .memo-area {
+      width: 100%;
+      min-height: 86px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .memo-area:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--bg-surface);
+    }
+
+    .memo-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--success-text);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .memo-status.show {
+      opacity: 1;
+    }
+
+    .reset-link-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 10px;
+    }
+
+    .danger-soft-btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       6. 탭 2: 월간 (월별 KPI, 캘린더 히트맵, 선택 날짜 상세, 주차별 요약, 백업)
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.accent {
+      color: var(--accent-text);
+    }
+
+    .kpi-value.success {
+      color: var(--success-text);
+    }
+
+    .kpi-foot {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 월간 캘린더 그리드 */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-weekday.sun { color: var(--sunday); }
+    .cal-weekday.sat { color: var(--saturday); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell-empty {
+      min-height: 52px;
+    }
+
+    .cal-cell {
+      position: relative;
+      min-height: 54px;
+      border-radius: 12px;
+      padding: 5px 2px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .cal-cell.heat-0 { background: var(--heat-0-bg); color: var(--heat-0-fg); }
+    .cal-cell.heat-1 { background: var(--heat-1-bg); color: var(--heat-1-fg); }
+    .cal-cell.heat-2 { background: var(--heat-2-bg); color: var(--heat-2-fg); }
+    .cal-cell.heat-3 { background: var(--heat-3-bg); color: var(--heat-3-fg); }
+    .cal-cell.heat-4 { background: var(--heat-4-bg); color: var(--heat-4-fg); }
+
+    .cal-cell.is-today {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .cal-cell.heat-3.is-today,
+    .cal-cell.heat-4.is-today {
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .cal-cell.is-selected {
+      border-color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .cal-day-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .cal-cell.heat-0.is-sun .cal-day-num { color: var(--sunday); }
+    .cal-cell.heat-0.is-sat .cal-day-num { color: var(--saturday); }
+
+    .cal-day-stat {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .cal-memo-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .cal-cell.heat-3 .cal-memo-dot,
+    .cal-cell.heat-4 .cal-memo-dot {
+      background: #fde047;
+    }
+
+    .cal-legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-scale {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    .legend-memo {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 선택 날짜 상세 카드 */
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .detail-metric-box {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .detail-metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .detail-metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+
+    .detail-memo-box {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 12px;
+    }
+
+    .detail-memo-box.empty {
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    .primary-full-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(49, 130, 246, 0.25);
+    }
+
+    .primary-full-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 주차별 요약 리스트 */
+    .weekly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .weekly-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .weekly-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weekly-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .weekly-dates {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+
+    .weekly-stats {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .weekly-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .weekly-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .weekly-bar-fill.goal {
+      background: var(--success);
+    }
+
+    /* 백업 & 복원 유틸리티 카드 */
+    .backup-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      min-height: 46px;
+      padding: 0 12px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       7. 탭 3: 타이머 (원형 SVG 카운트다운, 5 프리셋, 소리 토글)
+       ========================================================================= */
+    .timer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 22px;
+    }
+
+    .timer-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .timer-mode-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .sound-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-circle-wrap {
+      position: relative;
+      width: 232px;
+      height: 232px;
+      margin: 8px 0 16px;
+    }
+
+    .timer-circle-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-digits {
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .timer-state-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .timer-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-pill {
+      flex: 1 1 calc(50% - 4px);
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill.full {
+      flex-basis: 100%;
+    }
+
+    .preset-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .preset-min {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+
+    /* =========================================================================
+       8. 플로팅 미니 타이머 & 하단 3탭 네비게이션
+       ========================================================================= */
+    .floating-timer {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(76px + var(--safe-bottom));
+      width: calc(100% - 32px);
+      max-width: 448px;
+      z-index: 35;
+    }
+
+    .floating-timer-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 15px;
+      background: #191f28;
+      color: #ffffff;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    html.dark .floating-timer-btn {
+      background: #2563eb;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 12px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    html.dark .bottom-nav {
+      background: rgba(23, 27, 36, 0.94);
+    }
+
+    .nav-tab {
+      min-height: 52px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      position: relative;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    .nav-tab-label {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 16px);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* =========================================================================
+       9. 커스텀 모달 & 토스트 (alert/confirm 미사용)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 18, 24, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .modal-btn-cancel {
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .modal-btn-danger {
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .modal-btn-primary {
+      min-height: 44px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 70;
+      background: #191f28;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    html.dark .toast {
+      background: #eceff5;
+      color: #11141c;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 상단 헤더 ==================== -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12.75 11.25 15 15 9.75" />
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">일일 공부 루틴</h1>
+          <p id="header-clock" class="brand-clock tabular">현재 시각 --:--</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="다크 모드 전환">
+          <!-- 라이트 모드일 때 달 아이콘 -->
+          <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <!-- 다크 모드일 때 해 아이콘 -->
+          <svg id="icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 탭 1: 오늘 (일일 체크리스트) ==================== -->
+    <main id="tab-today" class="tab-view">
+      <!-- 날짜 선택 바 -->
+      <section class="date-bar" aria-label="날짜 선택">
+        <button id="btn-prev-day" class="nav-arrow-btn" type="button" aria-label="이전 날짜">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="date-bar-center">
+          <span id="daily-date-label" class="date-bar-label">2026년 11월 26일 (목)</span>
+          <span id="daily-today-tag" class="today-tag">오늘</span>
+          <button id="btn-go-today" class="pill-btn hidden" type="button">오늘</button>
+        </div>
+
+        <button id="btn-next-day" class="nav-arrow-btn" type="button" aria-label="다음 날짜">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 실시간 현재 시각 배너 (오늘 조회 시 표시) -->
+      <section id="now-banner" class="now-banner" aria-live="polite">
+        <div class="now-banner-top">
+          <span class="live-pill">
+            <span class="live-dot"></span>
+            <span id="now-status-text">지금 진행 중</span>
+          </span>
+          <span id="now-time-range" class="now-range tabular"></span>
+        </div>
+        <h2 id="now-title" class="now-title">시간표 불러오는 중...</h2>
+        <p id="now-sub" class="now-sub"></p>
+        <div id="now-actions" class="now-actions"></div>
+      </section>
+
+      <!-- 일일 요약 대시보드 -->
+      <section class="card">
+        <div class="summary-top">
+          <div class="mini-ring-wrap">
+            <svg viewBox="0 0 72 72">
+              <circle cx="36" cy="36" r="30" fill="none" stroke="var(--bg-subtle)" stroke-width="7" />
+              <circle id="summary-ring" cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.495" stroke-dashoffset="188.495" style="transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;" />
+            </svg>
+            <span id="summary-pct" class="mini-ring-text tabular">0%</span>
+          </div>
+
+          <div class="summary-info">
+            <div class="summary-row">
+              <div class="summary-count tabular">
+                <strong id="summary-checked">0</strong> <span>/ 15 완료</span>
+              </div>
+              <span id="goal-badge" class="goal-badge hidden">목표 80% 달성!</span>
+              <span id="goal-remain" class="goal-remain tabular">80%까지 12개</span>
+            </div>
+            <div class="progress-track" aria-label="달성률 막대">
+              <div id="summary-bar" class="progress-fill" style="width: 0%;"></div>
+              <div class="progress-marker" title="목표 80% (12개)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="net-study-box">
+          <div class="net-study-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>순공 시간</span>
+          </div>
+          <div class="net-study-val tabular">
+            <strong id="summary-study-time">0분</strong> <span>/ 6시간 50분</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 최근 7일 미니 트래커 -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">최근 7일 기록</h3>
+          <span id="week-avg-text" class="card-sub tabular">평균 0%</span>
+        </div>
+        <div id="week-tracker-grid" class="week-grid"></div>
+      </section>
+
+      <!-- 카테고리 필터 필 -->
+      <nav id="category-filters" class="filter-scroll" aria-label="시간대 필터"></nav>
+
+      <!-- 15개 체크리스트 컨테이너 -->
+      <section id="checklist-container" style="display: flex; flex-direction: column; gap: 16px;"></section>
+
+      <!-- 오늘의 한 줄 메모 -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">오늘의 메모 · 요약 키워드</h3>
+          <span id="memo-save-status" class="memo-status">저장됨</span>
+        </div>
+        <textarea id="daily-memo" class="memo-area" placeholder="오늘 배운 핵심 키워드, 컨디션, 내일 아침 인출할 포인트를 가볍게 남겨보세요."></textarea>
+      </section>
+
+      <!-- 선택 날짜 체크 초기화 -->
+      <div class="reset-link-wrap">
+        <button id="btn-reset-day" class="danger-soft-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>이 날짜 체크 초기화</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== 탭 2: 월간 (월별 기록 & 캘린더) ==================== -->
+    <main id="tab-monthly" class="tab-view hidden">
+      <!-- 월 네비게이션 바 -->
+      <section class="date-bar" aria-label="월 선택">
+        <button id="btn-prev-month" class="nav-arrow-btn" type="button" aria-label="이전 달">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="date-bar-center">
+          <span id="monthly-title" class="date-bar-label">2026년 11월</span>
+          <button id="btn-this-month" class="pill-btn hidden" type="button">이번 달</button>
+        </div>
+
+        <button id="btn-next-month" class="nav-arrow-btn" type="button" aria-label="다음 달">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 4개 월간 KPI 카드 (2x2) -->
+      <section class="kpi-grid" aria-label="월간 주요 통계">
+        <div class="kpi-card">
+          <span class="kpi-label">월 누적 순공 시간</span>
+          <span id="kpi-total-study" class="kpi-value accent tabular">0분</span>
+          <span class="kpi-foot">일일 최대 6시간 50분</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">월 평균 달성률</span>
+          <span id="kpi-avg-rate" class="kpi-value tabular">0%</span>
+          <span id="kpi-avg-sub" class="kpi-foot">기록한 날 기준</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">목표(80%↑) 달성</span>
+          <span id="kpi-goal-days" class="kpi-value success tabular">0일</span>
+          <span class="kpi-foot">하루 12개 이상 완료</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">기록 일수 · 최장 연속</span>
+          <span id="kpi-streak" class="kpi-value tabular">0일 · 0일</span>
+          <span class="kpi-foot">이번 달 기준 연속 기록</span>
+        </div>
+      </section>
+
+      <!-- 인터랙티브 월간 히트맵 캘린더 -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">월간 달성 캘린더</h3>
+          <span class="card-sub">날짜를 눌러 상세 확인</span>
+        </div>
+
+        <div class="cal-weekdays" aria-hidden="true">
+          <div class="cal-weekday sun">일</div>
+          <div class="cal-weekday">월</div>
+          <div class="cal-weekday">화</div>
+          <div class="cal-weekday">수</div>
+          <div class="cal-weekday">목</div>
+          <div class="cal-weekday">금</div>
+          <div class="cal-weekday sat">토</div>
+        </div>
+
+        <div id="monthly-cal-grid" class="cal-grid"></div>
+
+        <!-- 히트맵 5단계 범례 -->
+        <div class="cal-legend">
+          <div class="legend-scale">
+            <span>0%</span>
+            <span class="legend-box" style="background: var(--heat-0-bg);" title="0%"></span>
+            <span class="legend-box" style="background: var(--heat-1-bg);" title="1~49%"></span>
+            <span class="legend-box" style="background: var(--heat-2-bg);" title="50~79%"></span>
+            <span class="legend-box" style="background: var(--heat-3-bg);" title="80~99%"></span>
+            <span class="legend-box" style="background: var(--heat-4-bg);" title="100%"></span>
+            <span>100%</span>
+          </div>
+          <div class="legend-memo">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--warning); display: inline-block;"></span>
+            <span>메모 있음</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 선택한 날짜 상세 카드 -->
+      <section class="card" id="month-detail-card">
+        <div class="card-header" style="margin-bottom: 4px;">
+          <h3 id="detail-date-title" class="card-title">11월 26일 (목)</h3>
+          <span id="detail-goal-badge" class="goal-badge hidden">목표 달성</span>
+        </div>
+
+        <div class="detail-metrics">
+          <div class="detail-metric-box">
+            <div class="detail-metric-label">루틴 달성</div>
+            <div id="detail-checked-val" class="detail-metric-val tabular">0 / 15 (0%)</div>
+          </div>
+          <div class="detail-metric-box">
+            <div class="detail-metric-label">순공 시간</div>
+            <div id="detail-study-val" class="detail-metric-val tabular">0분</div>
+          </div>
+        </div>
+
+        <div id="detail-memo-box" class="detail-memo-box empty">작성된 메모가 없어요.</div>
+
+        <button id="btn-open-selected-day" class="primary-full-btn" type="button">
+          <span>이 날짜 체크리스트 보기 / 수정</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- 주차별 요약 카드 -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">주차별 요약</h3>
+          <span class="card-sub">주차별 평균 달성률 &amp; 순공</span>
+        </div>
+        <div id="weekly-breakdown-list" class="weekly-list"></div>
+      </section>
+
+      <!-- 데이터 백업 및 복원 카드 -->
+      <section class="card">
+        <div class="card-header" style="margin-bottom: 6px;">
+          <h3 class="card-title">기록 백업 · 복원</h3>
+          <span class="card-sub">브라우저 캐시 삭제 대비</span>
+        </div>
+        <p class="card-sub" style="margin: 0; line-height: 1.5;">
+          모든 공부 기록은 이 기기에만 저장됩니다. 가끔 JSON 파일로 백업해 두면 기기를 바꾸거나 캐시를 지워도 그대로 복원할 수 있어요.
+        </p>
+        <div class="backup-actions">
+          <button id="btn-export-json" class="secondary-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>기록 백업 (JSON)</span>
+          </button>
+          <button id="btn-import-json" class="secondary-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>기록 복원 (JSON)</span>
+          </button>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 탭 3: 타이머 (집중 타이머) ==================== -->
+    <main id="tab-timer" class="tab-view hidden">
+      <section class="card timer-card">
+        <div class="timer-top-row">
+          <span id="timer-mode-badge" class="timer-mode-badge">50분 공부</span>
+          <button id="btn-sound-toggle" class="sound-btn" type="button">
+            <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+            <span id="sound-label">알림음 켜짐</span>
+          </button>
+        </div>
+
+        <div class="timer-circle-wrap">
+          <svg viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="var(--bg-subtle)" stroke-width="10" />
+            <circle id="timer-ring" cx="110" cy="110" r="96" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.1857" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.25s linear;" />
+          </svg>
+          <div class="timer-center-text">
+            <span id="timer-digits" class="timer-digits tabular">50:00</span>
+            <span id="timer-state-text" class="timer-state-text">시작 버튼을 눌러주세요</span>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button id="btn-timer-toggle" class="primary-full-btn" type="button">
+            <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z" />
+            </svg>
+            <svg id="icon-pause" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            </svg>
+            <span id="btn-timer-toggle-label">시작</span>
+          </button>
+          <button id="btn-timer-reset" class="secondary-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>초기화</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5가지 루틴 프리셋 -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">루틴 맞춤 프리셋</h3>
+          <button id="btn-test-chime" class="pill-btn" type="button" style="min-height: 30px; font-size: 11.5px;">알림음 미리듣기</button>
+        </div>
+        <div id="preset-grid" class="preset-grid">
+          <button class="preset-pill full active" type="button" data-mins="50" data-label="50분 공부">
+            <span>50분 공부</span>
+            <span class="preset-min tabular">50:00</span>
+          </button>
+          <button class="preset-pill" type="button" data-mins="10" data-label="10분 휴식">
+            <span>10분 휴식</span>
+            <span class="preset-min tabular">10:00</span>
+          </button>
+          <button class="preset-pill" type="button" data-mins="30" data-label="30분 요약/복습">
+            <span>30분 요약/복습</span>
+            <span class="preset-min tabular">30:00</span>
+          </button>
+          <button class="preset-pill" type="button" data-mins="20" data-label="20분 아침 인출">
+            <span>20분 아침 인출</span>
+            <span class="preset-min tabular">20:00</span>
+          </button>
+          <button class="preset-pill" type="button" data-mins="15" data-label="15분 휴식">
+            <span>15분 휴식</span>
+            <span class="preset-min tabular">15:00</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 다른 탭에서 타이머 실행 중일 때 보이는 미니 플로팅 바 -->
+    <div id="floating-timer" class="floating-timer hidden">
+      <button id="btn-floating-timer" class="floating-timer-btn" type="button">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;">
+          <span class="live-dot"></span>
+          <span id="floating-timer-label">50분 공부 진행 중</span>
+        </span>
+        <span id="floating-timer-time" class="tabular" style="font-size: 15px; font-weight: 800;">50:00</span>
+      </button>
+    </div>
+
+    <!-- ==================== 하단 고정 3탭 네비게이션 ==================== -->
+    <nav class="bottom-nav" aria-label="메인 메뉴">
+      <button id="nav-today" class="nav-tab active" type="button" data-tab="today">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span class="nav-tab-label">오늘</span>
+      </button>
+
+      <button id="nav-monthly" class="nav-tab" type="button" data-tab="monthly">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span class="nav-tab-label">월간</span>
+      </button>
+
+      <button id="nav-timer" class="nav-tab" type="button" data-tab="timer">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 9v4l2.5 1.5" />
+          <path d="M9 2h6" />
+        </svg>
+        <span class="nav-tab-label">타이머</span>
+        <span id="nav-timer-dot" class="nav-dot hidden"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 체크 초기화 확인 모달 -->
+  <div id="modal-reset" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+    <div class="modal-card">
+      <h3 id="modal-reset-title" class="modal-title">체크를 초기화할까요?</h3>
+      <p id="modal-reset-desc" class="modal-desc">선택한 날짜의 체크 표시가 모두 해제됩니다. 작성한 메모는 유지됩니다.</p>
+      <div class="modal-actions">
+        <button id="btn-reset-cancel" class="modal-btn-cancel" type="button">취소</button>
+        <button id="btn-reset-confirm" class="modal-btn-danger" type="button">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON 복원 확인 모달 -->
+  <div id="modal-restore" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-restore-title">
+    <div class="modal-card">
+      <h3 id="modal-restore-title" class="modal-title">백업 기록을 복원할까요?</h3>
+      <p id="modal-restore-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-restore-cancel" class="modal-btn-cancel" type="button">취소</button>
+        <button id="btn-restore-confirm" class="modal-btn-primary" type="button">병합 복원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 확정된 15개 일일 루틴 데이터 (최대 순공 시간 = 410분 = 6시간 50분)
+    // =========================================================================
+    const ROUTINE_ITEMS = [
+      { id: '1', category: '오전 (집)', timeRange: '08:00~09:00', startMin: 480, endMin: 540, label: '08:00 기상 및 아침 식사', sub: '09:00 전까지 씻고 책상 세팅 완료', studyMins: 0 },
+      { id: '2', category: '오전 (집)', timeRange: '09:00~09:50', startMin: 540, endMin: 590, label: '09:00~09:50 오전 공부 1 (50분)', sub: '첫 20분 어제 요약본 인출 복습 + 30분 새 내용 · 끝나고 10분 휴식', studyMins: 50 },
+      { id: '3', category: '오전 (집)', timeRange: '10:00~10:50', startMin: 600, endMin: 650, label: '10:00~10:50 오전 공부 2 (50분)', sub: '머리 제일 맑을 때 어려운 핵심 공부 · 10:50~11:00 정리 후 운동 짐 챙기기', studyMins: 50 },
+      { id: '4', category: '운동 & 점심', timeRange: '11:00~13:30', startMin: 660, endMin: 810, label: '11:00~13:30 헬스장 운동 및 귀가', sub: '11:00 정각 출발(왕복 60분) · 11:30~13:00 운동 1시간~1시간 10분 + 샤워', studyMins: 0 },
+      { id: '5', category: '운동 & 점심', timeRange: '13:30~14:30', startMin: 810, endMin: 870, label: '13:30~14:30 집에서 점심 식사 및 휴식', sub: '식사·정리 40분 + 의자·소파 15분 휴식(침대 금지) · 14:25 출발 알람', studyMins: 0 },
+      { id: '6', category: '오후 (스터디카페)', timeRange: '15:00~15:50', startMin: 900, endMin: 950, label: '15:00~15:50 오후 공부 1 (50분)', sub: '14:30 출발 → 15:00 정각 착석 · 휴식 10분 스트레칭·눈 휴식', studyMins: 50 },
+      { id: '7', category: '오후 (스터디카페)', timeRange: '16:00~16:50', startMin: 960, endMin: 1010, label: '16:00~16:50 오후 공부 2 (50분)', sub: '휴식 10분: 자리에서 일어나 잠깐 걷기', studyMins: 50 },
+      { id: '8', category: '오후 (스터디카페)', timeRange: '17:00~17:50', startMin: 1020, endMin: 1070, label: '17:00~17:50 오후 공부 3 (50분)', sub: '17:50 책상 정리 후 가볍게 걸어서 저녁 이동', studyMins: 50 },
+      { id: '9', category: '저녁 (스터디카페)', timeRange: '18:00~19:00', startMin: 1080, endMin: 1140, label: '18:00~19:00 저녁 식사 및 휴식', sub: '스터디카페 근처 식사 후 19:00 재착석', studyMins: 0 },
+      { id: '10', category: '저녁 (스터디카페)', timeRange: '19:00~19:50', startMin: 1140, endMin: 1190, label: '19:00~19:50 저녁 공부 1 (50분)', sub: '휴식 10분: 스트레칭·수분 보충', studyMins: 50 },
+      { id: '11', category: '저녁 (스터디카페)', timeRange: '20:00~20:50', startMin: 1200, endMin: 1250, label: '20:00~20:50 저녁 공부 2 (50분)', sub: '휴식 10분: 마지막 요약 전 가볍게 환기', studyMins: 50 },
+      { id: '12', category: '저녁 (스터디카페)', timeRange: '21:00~21:30', startMin: 1260, endMin: 1290, label: '21:00~21:30 하루 핵심 요약 (30분)', sub: '오늘 배운 핵심 내용만 1~2장으로 압축 정리', studyMins: 30 },
+      { id: '13', category: '밤 & 마무리 (집)', timeRange: '21:30~23:00', startMin: 1290, endMin: 1380, label: '21:30~23:00 귀가 및 완전 휴식', sub: '22:00 귀가 후 샤워·스트레칭, 폰·숏폼 최소화', studyMins: 0 },
+      { id: '14', category: '밤 & 마무리 (집)', timeRange: '23:00~23:30', startMin: 1380, endMin: 1410, label: '23:00~23:30 자기 전 가벼운 복습 (30분)', sub: '새 공부 금지! 저녁 요약본만 종이로 가볍게 훑기', studyMins: 30 },
+      { id: '15', category: '밤 & 마무리 (집)', timeRange: '23:30~00:00', startMin: 1410, endMin: 1440, label: '23:30~00:00 취침 준비 및 00:00 취침', sub: '조명 낮추고 폰 내려놓기', studyMins: 0 },
+    ];
+
+    // 짧은 휴식·이동 구간 안내
+    const GAP_SLOTS = [
+      { startMin: 590, endMin: 600, timeRange: '09:50~10:00', title: '10분 휴식 시간', sub: '물 마시기 · 눈 감고 휴식 후 10:00 오전 공부 2 시작', presetMins: 10, presetLabel: '10분 휴식' },
+      { startMin: 650, endMin: 660, timeRange: '10:50~11:00', title: '오전 정리 및 출발 준비', sub: '운동 짐 챙겨서 11:00 정각에 출발해요', presetMins: null },
+      { startMin: 870, endMin: 900, timeRange: '14:30~15:00', title: '스터디카페 이동 시간', sub: '바람 쐬며 식곤증 털고 15:00 정각 착석', presetMins: null },
+      { startMin: 950, endMin: 960, timeRange: '15:50~16:00', title: '10분 휴식 시간', sub: '폰 대신 스트레칭 · 눈 휴식', presetMins: 10, presetLabel: '10분 휴식' },
+      { startMin: 1010, endMin: 1020, timeRange: '16:50~17:00', title: '10분 휴식 시간', sub: '자리에서 일어나 잠깐 걷기', presetMins: 10, presetLabel: '10분 휴식' },
+      { startMin: 1070, endMin: 1080, timeRange: '17:50~18:00', title: '책상 정리 및 저녁 이동', sub: '가볍게 걸어서 저녁 식사하러 이동하기', presetMins: null },
+      { startMin: 1190, endMin: 1200, timeRange: '19:50~20:00', title: '10분 휴식 시간', sub: '스트레칭 · 수분 보충', presetMins: 10, presetLabel: '10분 휴식' },
+      { startMin: 1250, endMin: 1260, timeRange: '20:50~21:00', title: '10분 휴식 시간', sub: '21:00 하루 핵심 요약 전 가볍게 환기', presetMins: 10, presetLabel: '10분 휴식' },
+    ];
+
+    const CATEGORIES = [
+      { key: '오전 (집)', color: '#f59e0b' },
+      { key: '운동 & 점심', color: '#10b981' },
+      { key: '오후 (스터디카페)', color: '#3b82f6' },
+      { key: '저녁 (스터디카페)', color: '#8b5cf6' },
+      { key: '밤 & 마무리 (집)', color: '#64748b' },
+    ];
+
+    const VALID_ITEM_IDS = new Set(ROUTINE_ITEMS.map((i) => i.id));
+    const TOTAL_ITEMS = ROUTINE_ITEMS.length; // 15
+    const GOAL_COUNT = 12; // 80% 목표
+    const SUMMARY_RING_C = 2 * Math.PI * 30;
+    const TIMER_RING_C = 2 * Math.PI * 96;
+
+    const STORAGE_KEYS = {
+      RECORDS: 'studyRoutine_records_v1',
+      THEME: 'studyRoutine_theme_v1',
+      SOUND: 'studyRoutine_sound_v1',
+    };
+
+    // =========================================================================
+    // 2. 로컬 날짜 유틸리티 (UTC 시차 밀림 방지)
+    // =========================================================================
+    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function parseDateKey(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatKoreanFullDate(dateKey) {
+      const d = parseDateKey(dateKey);
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+    }
+
+    function formatKoreanShortDate(dateKey) {
+      const d = parseDateKey(dateKey);
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+    }
+
+    function formatStudyTime(totalMins) {
+      if (!totalMins || totalMins <= 0) return '0분';
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (h === 0) return `${m}분`;
+      if (m === 0) return `${h}시간`;
+      return `${h}시간 ${m}분`;
+    }
+
+    function isValidDateKey(key) {
+      return typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key);
+    }
+
+    // =========================================================================
+    // 3. 안전한 localStorage 관리 & 이전 버전 ID 호환 정규화
+    // =========================================================================
+    const memoryStorage = {};
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memoryStorage[key] !== undefined ? memoryStorage[key] : fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      memoryStorage[key] = val;
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // 스토리지 쓰기 제한 환경은 메모리 폴백 유지
+      }
+    }
+
+    // 기존 item-1 형태 ID가 있더라도 1~15 표준 ID로 자동 보정
+    function normalizeRecords(rawRecords) {
+      const clean = {};
+      if (!rawRecords || typeof rawRecords !== 'object') return clean;
+
+      Object.keys(rawRecords).forEach((dateKey) => {
+        if (!isValidDateKey(dateKey)) return;
+        const entry = rawRecords[dateKey];
+        if (!entry || typeof entry !== 'object') return;
+
+        const rawIds = Array.isArray(entry.checkedIds) ? entry.checkedIds : [];
+        const idSet = new Set();
+        rawIds.forEach((rawId) => {
+          const normalized = String(rawId).replace(/^item-/, '');
+          if (VALID_ITEM_IDS.has(normalized)) {
+            idSet.add(normalized);
+          }
+        });
+
+        const memo = typeof entry.memo === 'string' ? entry.memo : '';
+        if (idSet.size > 0 || memo.length > 0) {
+          clean[dateKey] = { checkedIds: Array.from(idSet), memo };
+        }
+      });
+
+      return clean;
+    }
+
+    // =========================================================================
+    // 4. 앱 상태
+    // =========================================================================
+    const todayDateObj = new Date();
+    const state = {
+      records: normalizeRecords(safeLoad(STORAGE_KEYS.RECORDS, {})),
+      activeTab: 'today', // 'today' | 'monthly' | 'timer'
+      selectedDateKey: formatDateKey(todayDateObj),
+      activeCategory: '전체',
+      viewYear: todayDateObj.getFullYear(),
+      viewMonth: todayDateObj.getMonth(), // 0-indexed (0~11)
+      monthSelectedDateKey: formatDateKey(todayDateObj),
+      pendingRestoreRecords: null,
+      soundEnabled: safeLoad(STORAGE_KEYS.SOUND, true),
+      timer: {
+        label: '50분 공부',
+        totalSeconds: 50 * 60,
+        remainingSeconds: 50 * 60,
+        isRunning: false,
+        endTimestamp: null,
+        intervalId: null,
+      },
+    };
+
+    function getRecord(dateKey) {
+      return state.records[dateKey] || { checkedIds: [], memo: '' };
+    }
+
+    function ensureRecord(dateKey) {
+      if (!state.records[dateKey]) {
+        state.records[dateKey] = { checkedIds: [], memo: '' };
+      }
+      return state.records[dateKey];
+    }
+
+    function saveRecords() {
+      // 빈 레코드는 정리해 저장 공간 절약
+      Object.keys(state.records).forEach((k) => {
+        const rec = state.records[k];
+        if (rec && rec.checkedIds.length === 0 && (!rec.memo || rec.memo.trim() === '')) {
+          delete state.records[k];
+        }
+      });
+      safeSave(STORAGE_KEYS.RECORDS, state.records);
+    }
+
+    function calcDayStats(dateKey) {
+      const rec = getRecord(dateKey);
+      const checkedSet = new Set(rec.checkedIds);
+      const count = checkedSet.size;
+      const pct = Math.round((count / TOTAL_ITEMS) * 100);
+      let studyMins = 0;
+      for (const item of ROUTINE_ITEMS) {
+        if (checkedSet.has(item.id)) studyMins += item.studyMins;
+      }
+      const hasMemo = Boolean(rec.memo && rec.memo.trim().length > 0);
+      return { count, pct, studyMins, hasMemo, memo: rec.memo || '', checkedSet };
+    }
+
+    function getHeatLevel(pct) {
+      if (pct <= 0) return 0;
+      if (pct < 50) return 1;
+      if (pct < 80) return 2;
+      if (pct < 100) return 3;
+      return 4;
+    }
+
+    // =========================================================================
+    // 5. 토스트 메시지 & 다크모드 관리
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      const meta = document.getElementById('theme-color-meta');
+      if (meta) meta.setAttribute('content', isDark ? '#0f1218' : '#f4f6f9');
+      safeSave(STORAGE_KEYS.THEME, theme);
+    }
+
+    function initTheme() {
+      const saved = safeLoad(STORAGE_KEYS.THEME, null);
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else {
+        const hour = new Date().getHours();
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark || hour >= 22 || hour < 6 ? 'dark' : 'light');
+      }
+    }
+
+    // =========================================================================
+    // 6. 실시간 현재 시간표 감지 & 헤더 시계
+    // =========================================================================
+    function getCurrentSlot() {
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      for (const item of ROUTINE_ITEMS) {
+        if (nowMin >= item.startMin && nowMin < item.endMin) {
+          return { type: 'item', item, remain: item.endMin - nowMin };
+        }
+      }
+
+      for (const gap of GAP_SLOTS) {
+        if (nowMin >= gap.startMin && nowMin < gap.endMin) {
+          return { type: 'gap', gap, remain: gap.endMin - nowMin };
+        }
+      }
+
+      return { type: 'sleep' };
+    }
+
+    function renderClockAndBanner() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('header-clock').textContent = `현재 시각 ${hh}:${mm}`;
+
+      const banner = document.getElementById('now-banner');
+      const todayKey = getTodayKey();
+      const isViewingToday = state.selectedDateKey === todayKey;
+      banner.classList.toggle('hidden', !isViewingToday);
+      if (!isViewingToday) return;
+
+      const slot = getCurrentSlot();
+      const statusEl = document.getElementById('now-status-text');
+      const rangeEl = document.getElementById('now-time-range');
+      const titleEl = document.getElementById('now-title');
+      const subEl = document.getElementById('now-sub');
+      const actionsEl = document.getElementById('now-actions');
+      actionsEl.innerHTML = '';
+
+      if (slot.type === 'item') {
+        const { item, remain } = slot;
+        statusEl.textContent = `진행 중 · ${remain}분 남음`;
+        rangeEl.textContent = item.timeRange;
+        titleEl.textContent = item.label;
+        subEl.textContent = item.sub;
+
+        const isChecked = calcDayStats(todayKey).checkedSet.has(item.id);
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = `banner-btn-primary ${isChecked ? 'done' : ''}`;
+        checkBtn.textContent = isChecked ? '완료됨 ✓' : '완료 체크';
+        checkBtn.addEventListener('click', () => toggleItem(item.id));
+        actionsEl.appendChild(checkBtn);
+
+        if (item.studyMins > 0) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'banner-btn-secondary';
+          const presetLabel = item.studyMins === 50 ? '50분 공부' : '30분 요약/복습';
+          tBtn.textContent = `${item.studyMins}분 타이머 시작`;
+          tBtn.addEventListener('click', () => launchTimerPreset(item.studyMins, presetLabel));
+          actionsEl.appendChild(tBtn);
+        }
+      } else if (slot.type === 'gap') {
+        const { gap, remain } = slot;
+        statusEl.textContent = `전환 · ${remain}분 남음`;
+        rangeEl.textContent = gap.timeRange;
+        titleEl.textContent = gap.title;
+        subEl.textContent = gap.sub;
+
+        if (gap.presetMins) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'banner-btn-primary';
+          tBtn.textContent = `${gap.presetMins}분 휴식 타이머`;
+          tBtn.addEventListener('click', () => launchTimerPreset(gap.presetMins, gap.presetLabel));
+          actionsEl.appendChild(tBtn);
+        }
+      } else {
+        statusEl.textContent = '회복 · 수면 시간';
+        rangeEl.textContent = '00:00~08:00';
+        titleEl.textContent = '푹 자면서 기억 정리하는 시간';
+        subEl.textContent = '충분히 자야 어제 공부한 내용이 장기기억으로 단단히 저장돼요. 아침 08:00에 만나요!';
+      }
+    }
+
+    // =========================================================================
+    // 7. 탭 1 렌더링 (오늘 체크리스트 & 최근 7일)
+    // =========================================================================
+    function renderTodayTab() {
+      const todayKey = getTodayKey();
+      const isToday = state.selectedDateKey === todayKey;
+
+      // 날짜 바
+      document.getElementById('daily-date-label').textContent = formatKoreanFullDate(state.selectedDateKey);
+      document.getElementById('daily-today-tag').classList.toggle('hidden', !isToday);
+      document.getElementById('btn-go-today').classList.toggle('hidden', isToday);
+
+      // 실시간 배너
+      renderClockAndBanner();
+
+      // 요약 대시보드
+      const stats = calcDayStats(state.selectedDateKey);
+      document.getElementById('summary-pct').textContent = `${stats.pct}%`;
+      document.getElementById('summary-checked').textContent = String(stats.count);
+      document.getElementById('summary-study-time').textContent = formatStudyTime(stats.studyMins);
+
+      const ring = document.getElementById('summary-ring');
+      const offset = SUMMARY_RING_C * (1 - stats.count / TOTAL_ITEMS);
+      ring.setAttribute('stroke-dashoffset', String(offset));
+      ring.setAttribute('stroke', stats.count >= GOAL_COUNT ? 'var(--success)' : 'var(--accent)');
+
+      const bar = document.getElementById('summary-bar');
+      bar.style.width = `${stats.pct}%`;
+      bar.classList.toggle('goal-met', stats.count >= GOAL_COUNT);
+
+      const goalBadge = document.getElementById('goal-badge');
+      const goalRemain = document.getElementById('goal-remain');
+      if (stats.count >= GOAL_COUNT) {
+        goalBadge.classList.remove('hidden');
+        goalBadge.textContent = stats.count === TOTAL_ITEMS ? '완벽 달성! 100%' : '목표 80% 달성!';
+        goalRemain.classList.add('hidden');
+      } else {
+        goalBadge.classList.add('hidden');
+        goalRemain.classList.remove('hidden');
+        goalRemain.textContent = `80%까지 ${GOAL_COUNT - stats.count}개`;
+      }
+
+      // 최근 7일 미니 트래커
+      renderSevenDayTracker();
+
+      // 카테고리 필터
+      renderCategoryFilters();
+
+      // 체크리스트 항목
+      renderChecklistItems(stats.checkedSet);
+
+      // 메모
+      const memoEl = document.getElementById('daily-memo');
+      if (memoEl.value !== stats.memo) {
+        memoEl.value = stats.memo;
+      }
+    }
+
+    function renderSevenDayTracker() {
+      const container = document.getElementById('week-tracker-grid');
+      container.innerHTML = '';
+
+      const baseToday = parseDateKey(getTodayKey());
+      let pctSum = 0;
+
+      for (let offset = 6; offset >= 0; offset--) {
+        const d = new Date(baseToday);
+        d.setDate(baseToday.getDate() - offset);
+        const key = formatDateKey(d);
+        const st = calcDayStats(key);
+        pctSum += st.pct;
+
+        const isSelected = key === state.selectedDateKey;
+        const isGoal = st.count >= GOAL_COUNT;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `week-day-btn ${isSelected ? 'selected' : ''}`;
+        btn.setAttribute('aria-label', `${formatKoreanShortDate(key)} ${st.pct}% 달성`);
+
+        const barHeight = st.count > 0 ? Math.max(st.pct, 16) : 0;
+        btn.innerHTML = `
+          <span class="week-dow">${WEEKDAYS[d.getDay()]}</span>
+          <span class="week-num tabular">${d.getDate()}</span>
+          <div class="week-bar-bg">
+            <div class="week-bar-fill ${isGoal ? 'goal' : ''}" style="height: ${barHeight}%;"></div>
+          </div>
+          <span class="week-pct tabular ${isGoal ? 'goal' : ''}">${st.pct}%</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.selectedDateKey = key;
+          renderTodayTab();
+        });
+        container.appendChild(btn);
+      }
+
+      document.getElementById('week-avg-text').textContent = `최근 7일 평균 ${Math.round(pctSum / 7)}%`;
+    }
+
+    function renderCategoryFilters() {
+      const nav = document.getElementById('category-filters');
+      nav.innerHTML = '';
+
+      const allFilters = ['전체', ...CATEGORIES.map((c) => c.key)];
+      allFilters.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `filter-pill ${state.activeCategory === cat ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          state.activeCategory = cat;
+          renderCategoryFilters();
+          renderChecklistItems(calcDayStats(state.selectedDateKey).checkedSet);
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderChecklistItems(checkedSet) {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      const isToday = state.selectedDateKey === getTodayKey();
+      const slot = isToday ? getCurrentSlot() : null;
+      const activeItemId = slot && slot.type === 'item' ? slot.item.id : null;
+
+      const visibleCategories =
+        state.activeCategory === '전체'
+          ? CATEGORIES
+          : CATEGORIES.filter((c) => c.key === state.activeCategory);
+
+      visibleCategories.forEach((cat) => {
+        const items = ROUTINE_ITEMS.filter((item) => item.category === cat.key);
+        const doneCount = items.filter((item) => checkedSet.has(item.id)).length;
+
+        const section = document.createElement('div');
+        section.className = 'cat-section';
+
+        section.innerHTML = `
+          <div class="cat-header">
+            <div class="cat-title-wrap">
+              <span class="cat-dot" style="background: ${cat.color};"></span>
+              <span class="cat-title">${cat.key}</span>
+            </div>
+            <span class="cat-count tabular ${doneCount === items.length ? 'all-done' : ''}">${doneCount} / ${items.length}</span>
+          </div>
+        `;
+
+        items.forEach((item) => {
+          const isChecked = checkedSet.has(item.id);
+          const isCurrent = item.id === activeItemId;
+
+          const card = document.createElement('div');
+          card.className = `check-card ${isChecked ? 'is-checked' : ''} ${isCurrent ? 'is-current' : ''}`;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-pressed', String(isChecked));
+
+          const studyPillHtml =
+            item.studyMins > 0 ? `<span class="study-pill">${item.studyMins}분</span>` : '';
+          const nowBadgeHtml = isCurrent ? `<span class="now-badge">지금</span>` : '';
+          const timerBtnHtml =
+            item.studyMins > 0
+              ? `<button class="quick-timer-btn" type="button" aria-label="${item.studyMins}분 타이머 시작" data-mins="${item.studyMins}">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                     <path d="M8 5.14v14l11-7-11-7z" />
+                   </svg>
+                 </button>`
+              : '';
+
+          card.innerHTML = `
+            <div class="checkbox-box" aria-hidden="true">
+              ${
+                isChecked
+                  ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>`
+                  : ''
+              }
+            </div>
+            <div class="check-body">
+              <div class="check-meta">
+                <span class="check-time tabular">${item.timeRange}</span>
+                ${studyPillHtml}
+                ${nowBadgeHtml}
+              </div>
+              <p class="check-label">${item.label}</p>
+              <p class="check-sub">${item.sub}</p>
+            </div>
+            ${timerBtnHtml}
+          `;
+
+          card.addEventListener('click', (e) => {
+            const tBtn = e.target.closest('.quick-timer-btn');
+            if (tBtn) {
+              e.stopPropagation();
+              const mins = Number(tBtn.dataset.mins);
+              const presetLabel = mins === 50 ? '50분 공부' : '30분 요약/복습';
+              launchTimerPreset(mins, presetLabel);
+              return;
+            }
+            toggleItem(item.id);
+          });
+
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleItem(item.id);
+            }
+          });
+
+          section.appendChild(card);
+        });
+
+        container.appendChild(section);
+      });
+    }
+
+    function toggleItem(itemId) {
+      const rec = ensureRecord(state.selectedDateKey);
+      const prevCount = rec.checkedIds.length;
+      const idx = rec.checkedIds.indexOf(itemId);
+      if (idx >= 0) {
+        rec.checkedIds.splice(idx, 1);
+      } else {
+        rec.checkedIds.push(itemId);
+      }
+      saveRecords();
+
+      const newCount = rec.checkedIds.length;
+      if (prevCount < GOAL_COUNT && newCount === GOAL_COUNT) {
+        showToast('목표 80% (12개) 달성! 오늘 정말 잘했어요!');
+      } else if (prevCount < TOTAL_ITEMS && newCount === TOTAL_ITEMS) {
+        showToast('오늘 15개 루틴 100% 완벽 달성!');
+      }
+
+      renderTodayTab();
+      if (state.activeTab === 'monthly') renderMonthlyTab();
+    }
+
+    // =========================================================================
+    // 8. 탭 2 렌더링 (월간 캘린더 히트맵, KPI, 선택일 상세, 주차별 요약)
+    // =========================================================================
+    function renderMonthlyTab() {
+      const year = state.viewYear;
+      const month = state.viewMonth; // 0~11
+      const now = new Date();
+      const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+
+      document.getElementById('monthly-title').textContent = `${year}년 ${month + 1}월`;
+      document.getElementById('btn-this-month').classList.toggle('hidden', isCurrentMonth);
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstWeekday = new Date(year, month, 1).getDay(); // 0(일)~6(토)
+      const todayKey = getTodayKey();
+
+      // 선택된 날짜가 현재 보는 달에 속하지 않으면 기본값(이번 달이면 오늘, 아니면 1일)으로 맞춤
+      const selParts = state.monthSelectedDateKey.split('-').map(Number);
+      if (selParts[0] !== year || selParts[1] !== month + 1) {
+        state.monthSelectedDateKey = isCurrentMonth
+          ? todayKey
+          : formatDateKey(new Date(year, month, 1));
+      }
+
+      // 월간 집계 변수
+      let totalStudyMins = 0;
+      let recordedDays = 0;
+      let recordedPctSum = 0;
+      let goalMetDays = 0;
+      let currentStreak = 0;
+      let longestStreak = 0;
+
+      // 주차별 버킷 계산 준비
+      const weekBuckets = [];
+
+      const calGrid = document.getElementById('monthly-cal-grid');
+      calGrid.innerHTML = '';
+
+      // 1일 이전 빈 칸 채우기
+      for (let i = 0; i < firstWeekday; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-cell-empty';
+        calGrid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const key = formatDateKey(dateObj);
+        const weekday = dateObj.getDay();
+        const st = calcDayStats(key);
+        const heatLevel = getHeatLevel(st.pct);
+
+        // KPI 누적
+        totalStudyMins += st.studyMins;
+        if (st.count > 0) {
+          recordedDays += 1;
+          recordedPctSum += st.pct;
+          currentStreak += 1;
+          if (currentStreak > longestStreak) longestStreak = currentStreak;
+        } else {
+          currentStreak = 0;
+        }
+        if (st.count >= GOAL_COUNT) {
+          goalMetDays += 1;
+        }
+
+        // 주차 계산 (일~토 달력 행 기준)
+        const weekIndex = Math.floor((firstWeekday + day - 1) / 7);
+        if (!weekBuckets[weekIndex]) {
+          weekBuckets[weekIndex] = {
+            weekNum: weekIndex + 1,
+            startDay: day,
+            endDay: day,
+            recordedCount: 0,
+            pctSum: 0,
+            studyMins: 0,
+          };
+        }
+        const bucket = weekBuckets[weekIndex];
+        bucket.endDay = day;
+        bucket.studyMins += st.studyMins;
+        if (st.count > 0) {
+          bucket.recordedCount += 1;
+          bucket.pctSum += st.pct;
+        }
+
+        // 캘린더 셀 생성
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `cal-cell heat-${heatLevel}`;
+        if (weekday === 0) cell.classList.add('is-sun');
+        if (weekday === 6) cell.classList.add('is-sat');
+        if (key === todayKey) cell.classList.add('is-today');
+        if (key === state.monthSelectedDateKey) cell.classList.add('is-selected');
+
+        cell.setAttribute('aria-label', `${month + 1}월 ${day}일 ${st.pct}% 달성`);
+
+        const statLabel = st.count > 0 ? `${st.pct}%` : '';
+        const memoDot = st.hasMemo ? '<span class="cal-memo-dot" aria-label="메모 있음"></span>' : '';
+
+        cell.innerHTML = `
+          ${memoDot}
+          <span class="cal-day-num tabular">${day}</span>
+          <span class="cal-day-stat tabular">${statLabel}</span>
+        `;
+
+        cell.addEventListener('click', () => {
+          state.monthSelectedDateKey = key;
+          // 선택 테두리만 빠르게 갱신 후 상세 카드 업데이트
+          calGrid.querySelectorAll('.cal-cell.is-selected').forEach((el) => el.classList.remove('is-selected'));
+          cell.classList.add('is-selected');
+          renderMonthDetailCard();
+        });
+
+        calGrid.appendChild(cell);
+      }
+
+      // 4개 KPI 반영
+      const avgPct = recordedDays > 0 ? Math.round(recordedPctSum / recordedDays) : 0;
+      document.getElementById('kpi-total-study').textContent = formatStudyTime(totalStudyMins);
+      document.getElementById('kpi-avg-rate').textContent = `${avgPct}%`;
+      document.getElementById('kpi-avg-sub').textContent = recordedDays > 0 ? `기록된 ${recordedDays}일 평균` : '기록한 날이 아직 없어요';
+      document.getElementById('kpi-goal-days').textContent = `${goalMetDays}일`;
+      document.getElementById('kpi-streak').textContent = `${recordedDays}일 · ${longestStreak}일`;
+
+      // 선택 날짜 상세 카드 & 주차별 요약 렌더링
+      renderMonthDetailCard();
+      renderWeeklyBreakdown(weekBuckets, month + 1);
+    }
+
+    function renderMonthDetailCard() {
+      const key = state.monthSelectedDateKey;
+      const st = calcDayStats(key);
+
+      document.getElementById('detail-date-title').textContent = formatKoreanShortDate(key);
+      document.getElementById('detail-checked-val').textContent = `${st.count} / ${TOTAL_ITEMS} (${st.pct}%)`;
+      document.getElementById('detail-study-val').textContent = formatStudyTime(st.studyMins);
+
+      const badge = document.getElementById('detail-goal-badge');
+      badge.classList.toggle('hidden', st.count < GOAL_COUNT);
+      badge.textContent = st.count === TOTAL_ITEMS ? '완벽 달성 100%' : '목표 80%↑ 달성';
+
+      const memoBox = document.getElementById('detail-memo-box');
+      if (st.hasMemo) {
+        memoBox.textContent = st.memo;
+        memoBox.classList.remove('empty');
+      } else {
+        memoBox.textContent = '작성된 메모가 없어요.';
+        memoBox.classList.add('empty');
+      }
+    }
+
+    function renderWeeklyBreakdown(weekBuckets, monthNumber) {
+      const listEl = document.getElementById('weekly-breakdown-list');
+      listEl.innerHTML = '';
+
+      weekBuckets.forEach((wk) => {
+        const avgPct = wk.recordedCount > 0 ? Math.round(wk.pctSum / wk.recordedCount) : 0;
+        const isGoal = avgPct >= 80;
+        const rangeStr = wk.startDay === wk.endDay
+          ? `${monthNumber}/${wk.startDay}`
+          : `${monthNumber}/${wk.startDay}~${monthNumber}/${wk.endDay}`;
+
+        const row = document.createElement('div');
+        row.className = 'weekly-row';
+        row.innerHTML = `
+          <div class="weekly-row-top">
+            <div>
+              <span class="weekly-name">${wk.weekNum}주차</span>
+              <span class="weekly-dates tabular">${rangeStr}</span>
+            </div>
+            <div class="weekly-stats tabular">
+              ${wk.recordedCount > 0 ? `평균 ${avgPct}% · ${formatStudyTime(wk.studyMins)}` : '기록 없음'}
+            </div>
+          </div>
+          <div class="weekly-bar-track">
+            <div class="weekly-bar-fill ${isGoal ? 'goal' : ''}" style="width: ${avgPct}%;"></div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 9. 백업 & 복원 (JSON 내보내기 / 가져오기)
+    // =========================================================================
+    function exportRecordsJson() {
+      try {
+        const payload = {
+          app: '일일 공부 루틴',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          records: state.records,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `study_routine_backup_${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('공부 기록 백업 파일을 저장했어요.');
+      } catch (err) {
+        showToast('백업 파일 저장 중 오류가 발생했어요.');
+      }
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          const rawRecords = parsed && typeof parsed.records === 'object' ? parsed.records : parsed;
+          const normalized = normalizeRecords(rawRecords);
+          const dayCount = Object.keys(normalized).length;
+
+          if (dayCount === 0) {
+            showToast('복원할 수 있는 유효한 날짜 기록이 없어요.');
+            return;
+          }
+
+          state.pendingRestoreRecords = normalized;
+          document.getElementById('modal-restore-desc').textContent =
+            `총 ${dayCount}일 치 기록을 찾았습니다. 기존 기기 기록과 합쳐서 복원할까요? (같은 날짜는 백업 파일 기준으로 업데이트됩니다.)`;
+          document.getElementById('modal-restore').classList.remove('hidden');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아니에요.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // =========================================================================
+    // 10. 탭 3: Web Audio 부드러운 차임 & 정확한 타임스탬프 기반 타이머
+    // =========================================================================
+    let audioCtx = null;
+
+    function unlockAudioContext() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playGentleChime(force = false) {
+      if (!state.soundEnabled && !force) return;
+      try {
+        unlockAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.15 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 0.85);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.15);
+          osc.stop(now + idx * 0.15 + 0.9);
+        });
+      } catch (e) {}
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateSoundUI() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      document.getElementById('sound-label').textContent = state.soundEnabled ? '알림음 켜짐' : '음소거';
+    }
+
+    function updatePresetPillsUI() {
+      document.querySelectorAll('#preset-grid .preset-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.label === state.timer.label);
+      });
+    }
+
+    function renderTimerUI() {
+      const { label, totalSeconds, remainingSeconds, isRunning } = state.timer;
+      const formatted = formatMMSS(remainingSeconds);
+
+      document.getElementById('timer-mode-badge').textContent = label;
+      document.getElementById('timer-digits').textContent = formatted;
+
+      const ratio = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
+      const dashOffset = TIMER_RING_C * (1 - ratio);
+      document.getElementById('timer-ring').setAttribute('stroke-dashoffset', String(dashOffset));
+
+      const playIcon = document.getElementById('icon-play');
+      const pauseIcon = document.getElementById('icon-pause');
+      const toggleLabel = document.getElementById('btn-timer-toggle-label');
+      const stateText = document.getElementById('timer-state-text');
+
+      if (isRunning) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        toggleLabel.textContent = '일시정지';
+        stateText.textContent = '집중하는 중...';
+      } else if (remainingSeconds === 0) {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        toggleLabel.textContent = '다시 시작';
+        stateText.textContent = '완료되었어요!';
+      } else if (remainingSeconds < totalSeconds) {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        toggleLabel.textContent = '이어서 시작';
+        stateText.textContent = '일시정지됨';
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        toggleLabel.textContent = '시작';
+        stateText.textContent = '시작 버튼을 눌러주세요';
+      }
+
+      // 하단 탭 표시 점 & 미니 플로팅 타이머 바
+      document.getElementById('nav-timer-dot').classList.toggle('hidden', !isRunning);
+      const floating = document.getElementById('floating-timer');
+      document.getElementById('floating-timer-label').textContent = `${label} 진행 중`;
+      document.getElementById('floating-timer-time').textContent = formatted;
+      floating.classList.toggle('hidden', !(isRunning && state.activeTab !== 'timer'));
+
+      document.title = isRunning ? `[${formatted}] 일일 공부 루틴` : '일일 공부 루틴';
+    }
+
+    function stopTimerLoop() {
+      if (state.timer.intervalId) {
+        clearInterval(state.timer.intervalId);
+        state.timer.intervalId = null;
+      }
+      state.timer.isRunning = false;
+      state.timer.endTimestamp = null;
+    }
+
+    function syncRunningTimer() {
+      if (!state.timer.isRunning || !state.timer.endTimestamp) return;
+      const leftMs = state.timer.endTimestamp - Date.now();
+      if (leftMs <= 0) {
+        state.timer.remainingSeconds = 0;
+        stopTimerLoop();
+        renderTimerUI();
+        playGentleChime();
+        showToast(`${state.timer.label} 완료! 수고했어요.`);
+      } else {
+        state.timer.remainingSeconds = Math.ceil(leftMs / 1000);
+        renderTimerUI();
+      }
+    }
+
+    function startTimer() {
+      unlockAudioContext();
+      if (state.timer.remainingSeconds <= 0) {
+        state.timer.remainingSeconds = state.timer.totalSeconds;
+      }
+      state.timer.isRunning = true;
+      state.timer.endTimestamp = Date.now() + state.timer.remainingSeconds * 1000;
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      state.timer.intervalId = setInterval(syncRunningTimer, 250);
+      renderTimerUI();
+    }
+
+    function pauseTimer() {
+      if (!state.timer.isRunning) return;
+      const leftMs = state.timer.endTimestamp - Date.now();
+      state.timer.remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
+      stopTimerLoop();
+      renderTimerUI();
+    }
+
+    function resetTimer() {
+      stopTimerLoop();
+      state.timer.remainingSeconds = state.timer.totalSeconds;
+      renderTimerUI();
+    }
+
+    function setTimerPreset(mins, label) {
+      stopTimerLoop();
+      state.timer.label = label;
+      state.timer.totalSeconds = mins * 60;
+      state.timer.remainingSeconds = mins * 60;
+      updatePresetPillsUI();
+      renderTimerUI();
+    }
+
+    function launchTimerPreset(mins, label) {
+      setTimerPreset(mins, label);
+      switchTab('timer');
+      showToast(`${label} 타이머를 준비했어요.`);
+    }
+
+    // =========================================================================
+    // 11. 하단 3탭 전환
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('tab-today').classList.toggle('hidden', tabName !== 'today');
+      document.getElementById('tab-monthly').classList.toggle('hidden', tabName !== 'monthly');
+      document.getElementById('tab-timer').classList.toggle('hidden', tabName !== 'timer');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'today') {
+        renderTodayTab();
+      } else if (tabName === 'monthly') {
+        renderMonthlyTab();
+      }
+      renderTimerUI();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // =========================================================================
+    // 12. 이벤트 바인딩 & 초기화
+    // =========================================================================
+    function bindEvents() {
+      // 다크/라이트 모드 토글
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+        showToast(isDark ? '라이트 모드로 전환했어요.' : '눈이 편한 다크 모드로 전환했어요.');
+      });
+
+      // 하단 3탭 전환
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-floating-timer').addEventListener('click', () => switchTab('timer'));
+
+      // 탭 1: 날짜 이동
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        const d = parseDateKey(state.selectedDateKey);
+        d.setDate(d.getDate() - 1);
+        state.selectedDateKey = formatDateKey(d);
+        renderTodayTab();
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        const d = parseDateKey(state.selectedDateKey);
+        d.setDate(d.getDate() + 1);
+        state.selectedDateKey = formatDateKey(d);
+        renderTodayTab();
+      });
+
+      document.getElementById('btn-go-today').addEventListener('click', () => {
+        state.selectedDateKey = getTodayKey();
+        renderTodayTab();
+      });
+
+      // 탭 1: 메모 자동 저장
+      let memoSaveTimer = null;
+      document.getElementById('daily-memo').addEventListener('input', (e) => {
+        const rec = ensureRecord(state.selectedDateKey);
+        rec.memo = e.target.value;
+        saveRecords();
+
+        const status = document.getElementById('memo-save-status');
+        status.classList.add('show');
+        if (memoSaveTimer) clearTimeout(memoSaveTimer);
+        memoSaveTimer = setTimeout(() => status.classList.remove('show'), 1400);
+      });
+
+      // 탭 1: 체크 초기화 모달
+      const resetModal = document.getElementById('modal-reset');
+      document.getElementById('btn-reset-day').addEventListener('click', () => {
+        document.getElementById('modal-reset-desc').textContent =
+          `${formatKoreanFullDate(state.selectedDateKey)}의 체크 표시가 모두 해제됩니다. 작성한 메모는 그대로 유지됩니다.`;
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-reset-cancel').addEventListener('click', () => resetModal.classList.add('hidden'));
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) resetModal.classList.add('hidden');
+      });
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        const rec = ensureRecord(state.selectedDateKey);
+        rec.checkedIds = [];
+        saveRecords();
+        resetModal.classList.add('hidden');
+        renderTodayTab();
+        showToast('선택한 날짜의 체크를 초기화했어요.');
+      });
+
+      // 탭 2: 월 네비게이션
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        state.viewMonth -= 1;
+        if (state.viewMonth < 0) {
+          state.viewMonth = 11;
+          state.viewYear -= 1;
+        }
+        renderMonthlyTab();
+      });
+
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        state.viewMonth += 1;
+        if (state.viewMonth > 11) {
+          state.viewMonth = 0;
+          state.viewYear += 1;
+        }
+        renderMonthlyTab();
+      });
+
+      document.getElementById('btn-this-month').addEventListener('click', () => {
+        const now = new Date();
+        state.viewYear = now.getFullYear();
+        state.viewMonth = now.getMonth();
+        state.monthSelectedDateKey = getTodayKey();
+        renderMonthlyTab();
+      });
+
+      // 탭 2: 선택한 날짜 체크리스트로 바로 이동
+      document.getElementById('btn-open-selected-day').addEventListener('click', () => {
+        state.selectedDateKey = state.monthSelectedDateKey;
+        switchTab('today');
+      });
+
+      // 탭 2: JSON 백업 & 복원
+      document.getElementById('btn-export-json').addEventListener('click', exportRecordsJson);
+      const fileInput = document.getElementById('input-import-file');
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImportFile(file);
+      });
+
+      const restoreModal = document.getElementById('modal-restore');
+      document.getElementById('btn-restore-cancel').addEventListener('click', () => {
+        state.pendingRestoreRecords = null;
+        restoreModal.classList.add('hidden');
+      });
+      restoreModal.addEventListener('click', (e) => {
+        if (e.target === restoreModal) {
+          state.pendingRestoreRecords = null;
+          restoreModal.classList.add('hidden');
+        }
+      });
+      document.getElementById('btn-restore-confirm').addEventListener('click', () => {
+        if (state.pendingRestoreRecords) {
+          Object.keys(state.pendingRestoreRecords).forEach((dateKey) => {
+            state.records[dateKey] = state.pendingRestoreRecords[dateKey];
+          });
+          saveRecords();
+          state.pendingRestoreRecords = null;
+          restoreModal.classList.add('hidden');
+          renderMonthlyTab();
+          showToast('백업 기록을 성공적으로 복원했어요.');
+        }
+      });
+
+      // 탭 3: 타이머 제어
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        if (state.timer.isRunning) pauseTimer();
+        else startTimer();
+      });
+      document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+
+      document.querySelectorAll('#preset-grid .preset-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setTimerPreset(Number(btn.dataset.mins), btn.dataset.label);
+        });
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        safeSave(STORAGE_KEYS.SOUND, state.soundEnabled);
+        updateSoundUI();
+        if (state.soundEnabled) playGentleChime(true);
+      });
+
+      document.getElementById('btn-test-chime').addEventListener('click', () => {
+        playGentleChime(true);
+        showToast('부드러운 종료 알림음이에요.');
+      });
+
+      // 모바일 화면 절전 후 복귀 시 타이머·시계 즉시 동기화
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          syncRunningTimer();
+          renderClockAndBanner();
+        }
+      });
+    }
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      bindEvents();
+      updateSoundUI();
+      updatePresetPillsUI();
+      switchTab('today');
+
+      // 15초마다 현재 시각 및 진행 중 항목 하이라이트 갱신
+      setInterval(() => {
+        if (state.activeTab === 'today') {
+          renderClockAndBanner();
+          if (state.selectedDateKey === getTodayKey()) {
+            renderChecklistItems(calcDayStats(state.selectedDateKey).checkedSet);
+          }
+        } else {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          document.getElementById('header-clock').textContent = `현재 시각 ${hh}:${mm}`;
+        }
+      }, 15000);
+    });
+  </script>
+</body>
+</html>
