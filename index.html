@@ -9,7 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="일일 공부 루틴" />
   <meta name="theme-color" content="#f4f6f9" id="theme-color-meta" />
   <title>일일 공부 루틴</title>
-
+<link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     /* =========================================================================
        1. 디자인 토큰 (라이트 모드 & 눈이 편한 다크 모드)
@@ -3216,6 +3218,13 @@
         }
       }, 15000);
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
   </script>
 </body>
 </html>
