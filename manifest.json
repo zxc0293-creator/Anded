@@ -1,0 +1,23 @@
+{
+  "name": "일일 공부 루틴",
+  "short_name": "공부 루틴",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#1e293b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='%231e293b'><rect width='512' height='512' rx='100'/><path d='M160 140h192v232H160zm40 40v30h112v-30zm0 50v20h112v-20zm0 40v20h112v-20zm0 40v20h112v-20z' fill='%2338bdf8'/><circle cx='180' cy='195' r='8' fill='%2334d399'/><circle cx='180' cy='235' r='8' fill='%2334d399'/><path d='M300 130l25 25-10 10-25-25zM120 380h272v20H120z' fill='%23fbbf24'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
